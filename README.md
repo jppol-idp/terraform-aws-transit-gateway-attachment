@@ -5,7 +5,7 @@
 *main.tf*
 ```yaml
   module "<vpc-name>" {  # Change this to your module name
-  source                  = "github.com/jppol-idp/terraform-aws-transit-gateway-attachment?ref=v1.0.7"
+  source                  = "github.com/jppol-idp/terraform-aws-transit-gateway-attachment?ref=v1.0.9"
   dns_support             = true
   tgw-id                  = "<tgw-id>"  # Change this to the tgw id
   vpc-tag-filter-key      = "Name"
@@ -13,5 +13,8 @@
   subnet-tag-filter-key   = "tier"
   subnet-tag-filter-value = "private"
   tgw-attachment-name     = "tgw-shared"
+
+  # Optional: which subnets' route tables get the TGW routes. Default: the subnets the VPC is attached in (subnet-tag-filter-value)
+  route-subnet-tag-filter-values = ["private", "edge"]
 }
 ```

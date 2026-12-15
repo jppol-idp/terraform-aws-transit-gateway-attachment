@@ -2,6 +2,8 @@ locals {
 
   dns_support    = var.dns_support ? "enable" : "disable"
   appliance_mode = var.tgw-appliance-mode-support ? "enable" : "disable"
+
+  route_subnets_set = var.route-subnet-tag-filter-values != null ? length(var.route-subnet-tag-filter-values) > 0 : false
 }
 
 ##########################
@@ -26,6 +28,20 @@ data "aws_subnets" "tgw_attachment_subnets" {
   }
 }
 
+# Subnets whose route tables get the TGW routes, when that differs from the attached subnets
+data "aws_subnets" "tgw_routed_subnets" {
+  count = local.route_subnets_set ? 1 : 0
+
+  filter {
+    name   = "vpc-id"
+    values = [data.aws_vpc.tgw-vpc.id]
+  }
+  filter {
+    name   = "tag:${var.subnet-tag-filter-key}"
+    values = var.route-subnet-tag-filter-values
+  }
+}
+
 resource "aws_ec2_transit_gateway_vpc_attachment" "default" {
   subnet_ids             = data.aws_subnets.tgw_attachment_subnets.ids
   transit_gateway_id     = var.tgw-id
@@ -39,7 +55,7 @@ resource "aws_ec2_transit_gateway_vpc_attachment" "default" {
 
 # Lookup route tables associated with each subnet
 data "aws_route_table" "private_rt" {
-  for_each  = toset(data.aws_subnets.tgw_attachment_subnets.ids)
+  for_each  = toset(local.route_subnets_set ? data.aws_subnets.tgw_routed_subnets[0].ids : data.aws_subnets.tgw_attachment_subnets.ids)
   subnet_id = each.value
 }
 
