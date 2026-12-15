@@ -45,7 +45,13 @@ variable "tgw-routed-subnets" {
 }
 
 variable "tgw-appliance-mode-support" {
-  description = "Whether tgw attachment supports appliance mode. Valid values: `disable`, `enable`. Default value: `disable`."
-  type        = string
-  default     = "disable"
+  description = "Whether the tgw attachment supports appliance mode. Default value: `false`."
+  type        = bool
+  default     = false
+}
+
+variable "route-subnet-tag-filter-values" {
+  description = "Values of `subnet-tag-filter-key` whose subnets' route tables get the TGW routes, independent of where the VPC is attached. Default value: null, which routes the subnets the VPC is attached in (`subnet-tag-filter-value`)."
+  type        = list(string)
+  default     = null
 }
